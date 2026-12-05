@@ -21,3 +21,4 @@ local.properties
 keystore.properties
 release/
 gradle/gradle-daemon-jvm.properties
+gradle/gradle-daemon-jvm.properties
