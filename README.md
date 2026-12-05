@@ -140,7 +140,7 @@ This app is built with Android Studio using Java and Gradle.
 ```bash
 git clone https://github.com/Laert-Android/Privacy-QR-And-Barcode-Scanner.git
 cd Privacy-QR-And-Barcode-Scanner
-.\gradlew assembleRelease
+./gradlew assembleRelease
 ```
 
 ---
