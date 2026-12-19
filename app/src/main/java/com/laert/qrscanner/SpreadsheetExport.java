@@ -11,15 +11,6 @@ import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-/**
- * Turns a batch list into something a spreadsheet understands: a real Excel file (.xlsx), CSV,
- * or tab-separated text for pasting. No Android classes and no libraries, so it can be tested on
- * a plain JVM.
- *
- * Scanned content is untrusted. In CSV and pasted text a value starting with "=" can run as a
- * formula when opened in a spreadsheet, so those are neutralized. The .xlsx file stores every
- * code as plain text, which also keeps long numbers and leading zeros (EAN, UPC) intact.
- */
 final class SpreadsheetExport {
 
     private SpreadsheetExport() {
@@ -27,16 +18,11 @@ final class SpreadsheetExport {
 
     private static final Pattern SAFE_SIGNED_NUMBER = Pattern.compile("^[+-][0-9 ().,\\-]*$");
 
-    // ------------------------------------------------------------------ shared
 
     static String formatTime(long millis) {
         return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(new Date(millis));
     }
 
-    /**
-     * Prefixes values that a spreadsheet could treat as a formula with an apostrophe. Plain
-     * phone-style numbers such as +355691234567 are left alone.
-     */
     static String neutralize(String value) {
         if (value.isEmpty()) return value;
         char c = value.charAt(0);
@@ -47,9 +33,6 @@ final class SpreadsheetExport {
         return risky ? "'" + value : value;
     }
 
-    // ------------------------------------------------------------------ CSV
-
-    /** RFC 4180 CSV, CRLF rows, every field quoted, starting with a BOM so Excel reads UTF-8. */
     static String toCsv(String[] header, List<BatchList.Entry> entries) {
         StringBuilder sb = new StringBuilder("\uFEFF");
         csvRow(sb, header);
@@ -68,9 +51,6 @@ final class SpreadsheetExport {
         sb.append("\r\n");
     }
 
-    // ------------------------------------------------------------------ pasted text
-
-    /** "code<TAB>quantity" per line: pastes into a spreadsheet as two columns. */
     static String toClipboardText(List<BatchList.Entry> entries) {
         StringBuilder sb = new StringBuilder();
         for (BatchList.Entry e : entries) {
@@ -80,7 +60,6 @@ final class SpreadsheetExport {
         return sb.toString();
     }
 
-    // ------------------------------------------------------------------ XLSX
 
     private static final String NS_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
     private static final String NS_REL = "http://schemas.openxmlformats.org/package/2006/relationships";
@@ -142,7 +121,6 @@ final class SpreadsheetExport {
             int r = 2;
             for (BatchList.Entry e : entries) {
                 sheet.append("<row r=\"").append(r).append("\">");
-                // Inline strings are always text: never evaluated, no lost zeros, no 5.9E+12.
                 textCell(sheet, "A" + r, e.content, 0);
                 textCell(sheet, "B" + r, e.format, 0);
                 sheet.append("<c r=\"C").append(r).append("\"><v>").append(e.count).append("</v></c>");
@@ -174,11 +152,6 @@ final class SpreadsheetExport {
         zip.closeEntry();
     }
 
-    /**
-     * Escapes text for an XML element. Control characters (barcodes can contain them, GS1 uses
-     * the group separator) are illegal in XML 1.0, so they are shown as their visible
-     * "control picture" symbol instead of corrupting the file.
-     */
     static String xmlText(String s) {
         StringBuilder sb = new StringBuilder(s.length() + 16);
         for (int i = 0; i < s.length(); ) {
