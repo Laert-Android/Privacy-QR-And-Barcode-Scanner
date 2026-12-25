@@ -1,3 +1,5 @@
-Batch scan: keep scanning and every code is added to a list, repeated codes are counted
-View, edit, copy the list or save and share it as an Excel (.xlsx) or CSV file
-Excel export keeps long barcode numbers and leading zeros intact
+Fixed dense/high-version QR codes failing to scan: higher camera resolution and a row-stride bug fixed
+Gallery scanning now decodes images at full resolution
+Fixed the Copy/Share/Open/Scan Again buttons wrapping onto multiple lines
+Scan history entries now have a unique ID, so two scans of the same code in the same minute are no longer indistinguishable
+Thanks to fucaijin for finding these issues

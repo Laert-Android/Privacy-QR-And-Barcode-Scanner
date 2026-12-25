@@ -3,7 +3,12 @@ Privacy QR Scanner is a free and open-source QR code and barcode scanner for And
 Features:
 * Fully offline — no internet connection required
 * No tracking, no analytics, no ads
-* Scan QR codes and barcodes instantly
+* Scan QR codes, Micro QR codes and barcodes instantly
+* Scan pictures from the gallery or the Share sheet
+* Batch scan with export to Excel (.xlsx) or CSV
+* Generate QR codes and barcodes, save or share them as PNG
+* Scan history and offline link safety warnings
+* English, Albanian and Ukrainian
 * Copy scanned result to clipboard
 * Share scanned result with any app
 * Open URLs directly in browser or compatible apps

@@ -1,0 +1,2 @@
+Scan Micro QR codes with the camera, from the gallery or Share, and in batch scan
+Thanks to joakimjanstad for the contribution

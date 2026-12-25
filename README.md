@@ -3,16 +3,21 @@
 ![License: GPL-3.0](https://img.shields.io/badge/License-GPL%203.0-blue.svg)
 
 
-![Version](https://img.shields.io/badge/Version-2.4-teal.svg)
+![Version](https://img.shields.io/badge/Version-2.5-teal.svg)
 
 ![Android](https://img.shields.io/badge/Android-5.0%2B-green.svg)
 
 A fast, lightweight, and fully offline QR code and barcode scanner for Android. No internet permission. No tracking. No ads.
 
 ---
-## Latest Version: 2.4
+## Latest Version: 2.5
 
 ### Changelog
+
+**Version 2.5**
+- Micro QR codes can now be scanned with the camera, from the gallery or Share, and in batch scan
+- Micro QR is read by the open-source zxing-cpp library, only when no other code is found. Still fully offline
+- Thanks to [joakimjanstad](https://github.com/joakimjanstad) for this contribution
 
 **Version 2.4**
 - Batch scan: tap the list button at the top of the scan screen and every code you point at is added to a list. Identical codes are counted once per sighting instead of once per camera frame
@@ -94,7 +99,12 @@ All features work 100% offline - no internet permission
 - 
 ## Features
 
-- Scan QR codes and barcodes instantly using your camera
+- Scan QR codes, Micro QR codes and barcodes instantly using your camera
+- Scan from the gallery or the Share sheet
+- Batch scan with export to Excel (.xlsx) or CSV
+- Generate QR codes and barcodes, save or share them as PNG
+- Scan history and offline link safety warnings
+- English, Albanian and Ukrainian
 - Fully offline — no internet connection required
 - No tracking, no analytics, no ads
 - Copy, share, or open scanned results directly
@@ -107,9 +117,10 @@ All features work 100% offline - no internet permission
 
 ## Privacy
 
-This app requests only one permission:
+This app requests only these permissions:
 
 - `CAMERA` — required to scan QR codes
+- `VIBRATE` — vibration feedback on a successful scan
 
 No network permission is requested. No data leaves your device. No third-party SDKs with telemetry are active.
 
@@ -132,7 +143,7 @@ This app is built with Android Studio using Java and Gradle.
 
 **Requirements:**
 - Android Studio Hedgehog or newer
-- Java 11+
+- JDK 17 (the version used for release and F-Droid builds)
 - Android SDK 21+
 
 **Clone and build:**
@@ -151,6 +162,7 @@ cd Privacy-QR-And-Barcode-Scanner
 |---|---|
 | Camera | CameraX 1.3.4 |
 | Barcode scanning | ZXing (zxing-android-embedded 4.3.0 / core 3.5.3) |
+| Micro QR scanning | zxing-cpp 3.0.2 |
 | UI | Material Components |
 | Language | Java |
 | Min SDK | Android 5.0 (API 21) |

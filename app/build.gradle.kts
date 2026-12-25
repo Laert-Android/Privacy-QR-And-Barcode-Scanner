@@ -18,8 +18,8 @@ android {
         applicationId = "com.laert.qrscanner"
         minSdk = 21
         targetSdk = 35
-        versionCode = 14
-        versionName = "2.4"
+        versionCode = 15
+        versionName = "2.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     dependenciesInfo {
@@ -56,6 +56,12 @@ android {
         disable += "Instantiatable"
     }
 
+    packaging {
+        jniLibs {
+            keepDebugSymbols += "**/*.so"
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -86,4 +92,9 @@ dependencies {
     implementation("androidx.coordinatorlayout:coordinatorlayout:1.2.0")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation("com.google.zxing:core:3.5.3")
+    // Micro QR only. 3.0.2 matches compileSdk 35; newer versions need a newer SDK and CameraX.
+    implementation("io.github.zxing-cpp:android:3.0.2") {
+        // Keep the app on its own CameraX version instead of the newer one this pulls in.
+        exclude(group = "androidx.camera")
+    }
 }

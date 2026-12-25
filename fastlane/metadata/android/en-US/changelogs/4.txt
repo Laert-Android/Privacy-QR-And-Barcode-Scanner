@@ -1,2 +1,2 @@
-- Scan QR codes and barcodes from images stored on device
-- Exit dialog with share option
+Security update: new signing key, signing credentials removed from the build config
+Quick Settings tile improvements
