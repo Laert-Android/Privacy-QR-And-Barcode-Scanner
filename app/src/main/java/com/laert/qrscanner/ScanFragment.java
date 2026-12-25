@@ -120,6 +120,7 @@ public class ScanFragment extends Fragment {
     private boolean isScanned = false;
     private String lastResult = "";
     private MultiFormatReader reader;
+    private MicroQrReader microQrReader;
     private Camera camera;
     private ScaleGestureDetector scaleGestureDetector;
     private float currentZoomRatio = 1f;
@@ -168,13 +169,24 @@ public class ScanFragment extends Fragment {
             RGBLuminanceSource source = new RGBLuminanceSource(width, height, pixels);
             BinaryBitmap binaryBitmap = new BinaryBitmap(new HybridBinarizer(source));
 
-            Result result = new MultiFormatReader().decode(binaryBitmap);
-            lastResult = result.getText();
+            String text;
+            String format;
+            try {
+                Result result = new MultiFormatReader().decode(binaryBitmap);
+                text = result.getText();
+                format = result.getBarcodeFormat().toString();
+            } catch (NotFoundException e) {
+                // Micro QR is rare, so only look for it when nothing else was found.
+                text = microQrReader.read(bitmap);
+                if (text == null) throw e;
+                format = MicroQrReader.FORMAT;
+            }
+            lastResult = text;
             if (batch != null && batch.active) {
-                onBatchScan(lastResult, result.getBarcodeFormat().toString());
+                onBatchScan(lastResult, format);
                 return true;
             }
-            HistoryManager.save(requireContext(), lastResult, result.getBarcodeFormat().toString());
+            HistoryManager.save(requireContext(), lastResult, format);
             // Keep the camera from immediately replacing this result with its own scan.
             isScanned = true;
             handleResult(lastResult);
@@ -326,6 +338,7 @@ public class ScanFragment extends Fragment {
         hints.put(DecodeHintType.TRY_HARDER, Boolean.TRUE);
         reader = new MultiFormatReader();
         reader.setHints(hints);
+        microQrReader = new MicroQrReader();
     }
 
     private void scanFromGallery() {
@@ -362,6 +375,21 @@ public class ScanFragment extends Fragment {
         animator.setRepeatCount(android.animation.ValueAnimator.INFINITE);
         animator.setInterpolator(new android.view.animation.LinearInterpolator());
         animator.start();
+    }
+
+    /** Handles a code found in a camera frame. Runs on the camera thread. */
+    private void onCameraScan(String text, String format) {
+        if (batch.active) {
+            // The same code held in view counts once, not once per frame.
+            if (batch.debouncer.shouldAccept(text, System.currentTimeMillis())) {
+                requireActivity().runOnUiThread(() -> onBatchScan(text, format));
+            }
+        } else if (!isScanned) {
+            isScanned = true;
+            lastResult = text;
+            HistoryManager.save(requireContext(), lastResult, format);
+            requireActivity().runOnUiThread(() -> handleResult(lastResult));
+        }
     }
 
     private void startCamera() {
@@ -451,25 +479,23 @@ public class ScanFragment extends Fragment {
                                 }
                             }
 
-                            if (result != null && batch.active) {
-                                final String batchText = result.getText();
-                                final String batchFormat = result.getBarcodeFormat().toString();
-                                // The same code held in view counts once, not once per frame.
-                                if (batch.debouncer.shouldAccept(batchText, System.currentTimeMillis())) {
-                                    requireActivity().runOnUiThread(() -> onBatchScan(batchText, batchFormat));
+                            if (result != null) {
+                                onCameraScan(result.getText(), result.getBarcodeFormat().toString());
+                            } else {
+                                // Micro QR is rare, so only look for it when nothing else was found.
+                                String microQrText = microQrReader.read(imageProxy);
+                                if (microQrText != null) {
+                                    onCameraScan(microQrText, MicroQrReader.FORMAT);
                                 }
-                            } else if (result != null && !isScanned) {
-                                isScanned = true;
-                                lastResult = result.getText();
-                                String format = result.getBarcodeFormat().toString();
-                                HistoryManager.save(requireContext(), lastResult, format);
-                                requireActivity().runOnUiThread(() -> handleResult(lastResult));
                             }
                         } catch (Exception e) {
                             Log.e("QRScanner", "Error: " + e.getMessage());
+                        } finally {
+                            imageProxy.close();
                         }
+                    } else {
+                        imageProxy.close();
                     }
-                    imageProxy.close();
                 });
 
                 CameraSelector cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA;

@@ -151,6 +151,7 @@ cd Privacy-QR-And-Barcode-Scanner
 |---|---|
 | Camera | CameraX 1.3.4 |
 | Barcode scanning | ZXing (zxing-android-embedded 4.3.0 / core 3.5.3) |
+| Micro QR scanning | zxing-cpp 3.0.2 |
 | UI | Material Components |
 | Language | Java |
 | Min SDK | Android 5.0 (API 21) |
